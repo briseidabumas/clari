@@ -27,7 +27,16 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     // Insertar usuario
     $stmt = $pdo->prepare("INSERT INTO usuarios (nombre, correo, contra) VALUES (?, ?, ?)");
     if ($stmt->execute([$nombre, $email, $passwordHash])) {
-        echo "<script>alert('Registro exitoso. Ahora puedes iniciar sesión.'); window.location.href='index.html';</script>";
+        // Obtener el ID del usuario recién creado
+        $newUserId = $pdo->lastInsertId();
+        
+        // Iniciar sesión automáticamente
+        $_SESSION['user_id'] = $newUserId;
+        $_SESSION['user_name'] = $nombre;
+        
+        // Redirigir al muro
+        header("Location: reds.html?v=" . time());
+        exit();
     } else {
         echo "<script>alert('Error al registrar. Inténtalo de nuevo.'); window.location.href='index.html';</script>";
     }

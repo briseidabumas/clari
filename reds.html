@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Red Social</title>
+    <link rel="stylesheet" href="feed.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-left">
+            <a href="reds.html" class="logo"><i class="fab fa-facebook"></i></a>
+            <div class="nav-search">
+                <i class="fas fa-search" style="color: #65676b; margin-right: 8px;"></i>
+                <input type="text" placeholder="Buscar en Facebook">
+            </div>
+        </div>
+
+        <div class="nav-right">
+            <div class="user-menu" onclick="openModal('profileModal')">
+                <img id="nav-user-img" src="https://via.placeholder.com/40" alt="User" class="user-avatar">
+                <strong id="nav-user-name">Cargando...</strong>
+            </div>
+            <a href="logout.php" class="nav-icon" title="Cerrar Sesión">
+                <i class="fas fa-sign-out-alt"></i>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-container">
+        <div class="feed">
+
+            <!-- Create Post Box -->
+            <div class="create-post">
+                <div class="cp-top">
+                    <img id="cp-user-img" src="https://via.placeholder.com/40" class="user-avatar">
+                    <div class="cp-input" onclick="openModal('postModal')">
+                        ¿Qué estás pensando?
+                    </div>
+                </div>
+                <div class="cp-bottom">
+                    <div class="cp-btn" onclick="openModal('postModal')"><i class="fas fa-video"
+                            style="color: #f02849;"></i> Video en vivo</div>
+                    <div class="cp-btn" onclick="openModal('postModal')"><i class="fas fa-images"
+                            style="color: #45bd62;"></i> Foto/Video</div>
+                    <div class="cp-btn" onclick="openModal('postModal')"><i class="far fa-smile"
+                            style="color: #f7b928;"></i> Sentimiento</div>
+                </div>
+            </div>
+
+            <!-- Posts Stream (Llenado por JS) -->
+            <div id="posts-container">
+                <!-- Los posts se cargarán aquí -->
+                <p style="text-align: center; padding: 20px;">Cargando publicaciones...</p>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Modal Edit Profile -->
+    <div id="profileModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('profileModal')">&times;</span>
+            <h2>Editar Perfil</h2>
+            <form action="actions.php" method="POST">
+                <input type="hidden" name="update_profile" value="1">
+                <div class="form-group">
+                    <label>Nombre Completo</label>
+                    <input type="text" name="nombre" id="edit-name" required>
+                </div>
+                <div class="form-group">
+                    <label>URL de Foto de Perfil</label>
+                    <input type="text" name="imagen_perfil" id="edit-pic" placeholder="https://ejemplo.com/foto.jpg">
+                </div>
+                <button type="submit" class="btn-primary">Guardar Cambios</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Create Post -->
+    <div id="postModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('postModal')">&times;</span>
+            <h2>Crear Publicación</h2>
+            <form action="actions.php" method="POST">
+                <input type="hidden" name="new_post" value="1">
+                <div class="form-group">
+                    <textarea name="descripcion" rows="4" placeholder="¿Qué estás pensando?"
+                        style="resize: none;"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>URL de Imagen (Opcional)</label>
+                    <input type="text" name="url_imagen" placeholder="https://...">
+                </div>
+                <button type="submit" class="btn-primary">Publicar</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Cargar datos al iniciar
+        document.addEventListener('DOMContentLoaded', () => {
+            fetch('api.php')
+                .then(response => {
+                    if (response.status === 401) {
+                        window.location.href = 'index.html';
+                        return;
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (!data) return;
+
+                    const user = data.user;
+                    const posts = data.posts;
+
+                    // Actualizar UI de usuario
+                    const userImg = user.imagen_perfil || 'https://via.placeholder.com/40';
+                    document.getElementById('nav-user-name').textContent = user.nombre;
+                    document.getElementById('nav-user-img').src = userImg;
+                    document.getElementById('cp-user-img').src = userImg;
+
+                    // Pre-llenar modal de perfil
+                    document.getElementById('edit-name').value = user.nombre;
+                    document.getElementById('edit-pic').value = user.imagen_perfil || '';
+
+                    // Renderizar Posts
+                    const postsContainer = document.getElementById('posts-container');
+                    postsContainer.innerHTML = '';
+
+                    posts.forEach(post => {
+                        const postImg = post.autor_foto || 'https://via.placeholder.com/40';
+                        const postDate = new Date(post.fecha_publicacion).toLocaleString();
+
+                        let commentsHtml = '';
+                        post.comentarios.forEach(comment => {
+                            const commentUserImg = comment.imagen_perfil || 'https://via.placeholder.com/32';
+                            commentsHtml += `
+                                <div class="comment">
+                                    <img src="${commentUserImg}" class="user-avatar" style="width: 32px; height: 32px;">
+                                    <div class="comment-bubble">
+                                        <div class="comment-author">${comment.nombre}</div>
+                                        <div class="comment-text">${comment.contenido}</div>
+                                    </div>
+                                </div>
+                            `;
+                        });
+
+                        const postHtml = `
+                            <div class="post">
+                                <div class="post-header">
+                                    <img src="${postImg}" class="user-avatar">
+                                    <div class="post-info">
+                                        <h3>${post.autor_nombre}</h3>
+                                        <span>${postDate} <i class="fas fa-globe-americas"></i></span>
+                                    </div>
+                                </div>
+                                
+                                <div class="post-content">
+                                    <p>${post.descripcion.replace(/\n/g, '<br>')}</p>
+                                </div>
+                                
+                                ${post.url_imagen ? `<img src="${post.url_imagen}" class="post-image">` : ''}
+
+                                <div class="post-stats">
+                                    <i class="fas fa-thumbs-up" style="color: #1877f2;"></i> A algunas personas les gusta esto
+                                </div>
+
+                                <div class="post-actions">
+                                    <div class="action-btn"><i class="far fa-thumbs-up"></i> Me gusta</div>
+                                    <div class="action-btn"><i class="far fa-comment-alt"></i> Comentar</div>
+                                    <div class="action-btn"><i class="fas fa-share"></i> Compartir</div>
+                                </div>
+
+                                <div class="comments-section">
+                                    ${commentsHtml}
+                                    <form action="actions.php" method="POST" class="comment-input-area">
+                                        <input type="hidden" name="new_comment" value="1">
+                                        <input type="hidden" name="id_publicacion" value="${post.id_publicacion}">
+                                        <img src="${userImg}" class="user-avatar" style="width: 32px; height: 32px;">
+                                        <input type="text" name="contenido" placeholder="Escribe un comentario..." required>
+                                    </form>
+                                </div>
+                            </div>
+                        `;
+                        postsContainer.innerHTML += postHtml;
+                    });
+                });
+        });
+
+        function openModal(id) {
+            document.getElementById(id).style.display = 'flex';
+        }
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+        window.onclick = function (event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = "none";
+            }
+        }
+    </script>
+</body>
+
+</html>

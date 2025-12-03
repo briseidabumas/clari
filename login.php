@@ -18,7 +18,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     if ($user && password_verify($password, $user['contra'])) {
         $_SESSION['user_id'] = $user['idus'];
         $_SESSION['user_name'] = $user['nombre'];
-        header("Location: home.php"); // Redirigir a la página principal (que crearemos o ya existe)
+        header("Location: reds.html?v=" . time()); // Redirigir a la red social (con anti-caché)
         exit();
     } else {
         echo "<script>alert('Correo o contraseña incorrectos.'); window.location.href='index.html';</script>";

@@ -2,6 +2,7 @@
 session_start();
 require 'db.php';
 
+// Verificar si el usuario está logueado
 if (!isset($_SESSION['user_id'])) {
     header("Location: index.html");
     exit();
@@ -22,8 +23,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['update_profile'])) {
     $update_stmt = $pdo->prepare("UPDATE usuarios SET nombre = ?, imagen_perfil = ? WHERE idus = ?");
     $update_stmt->execute([$new_name, $new_pic, $user_id]);
     
-    $_SESSION['user_name'] = $new_name; // Actualizar sesión
-    header("Location: home.php");
+    $_SESSION['user_name'] = $new_name;
+    header("Location: feed.php");
     exit();
 }
 
@@ -35,7 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['new_post'])) {
     if (!empty($desc) || !empty($img_url)) {
         $post_stmt = $pdo->prepare("INSERT INTO publicaciones (idus, descripcion, url_imagen) VALUES (?, ?, ?)");
         $post_stmt->execute([$user_id, $desc, $img_url]);
-        header("Location: home.php");
+        header("Location: feed.php");
         exit();
     }
 }
@@ -48,7 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['new_comment'])) {
     if (!empty($content)) {
         $comment_stmt = $pdo->prepare("INSERT INTO comentarios (id_publicacion, idus, contenido) VALUES (?, ?, ?)");
         $comment_stmt->execute([$post_id, $user_id, $content]);
-        header("Location: home.php");
+        header("Location: feed.php");
         exit();
     }
 }
@@ -61,7 +62,6 @@ $posts_query = "
     ORDER BY p.fecha_publicacion DESC
 ";
 $posts = $pdo->query($posts_query)->fetchAll(PDO::FETCH_ASSOC);
-
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -77,7 +77,7 @@ $posts = $pdo->query($posts_query)->fetchAll(PDO::FETCH_ASSOC);
     <!-- Navbar -->
     <nav class="navbar">
         <div class="nav-left">
-            <a href="home.php" class="logo"><i class="fab fa-facebook"></i></a>
+            <a href="feed.php" class="logo"><i class="fab fa-facebook"></i></a>
             <div class="nav-search">
                 <i class="fas fa-search" style="color: #65676b; margin-right: 8px;"></i>
                 <input type="text" placeholder="Buscar en Facebook">
@@ -167,7 +167,7 @@ $posts = $pdo->query($posts_query)->fetchAll(PDO::FETCH_ASSOC);
                         </div>
                     <?php endforeach; ?>
 
-                    <form action="home.php" method="POST" class="comment-input-area">
+                    <form action="feed.php" method="POST" class="comment-input-area">
                         <input type="hidden" name="new_comment" value="1">
                         <input type="hidden" name="id_publicacion" value="<?php echo $post['id_publicacion']; ?>">
                         <img src="<?php echo !empty($current_user['imagen_perfil']) ? htmlspecialchars($current_user['imagen_perfil']) : 'https://via.placeholder.com/32'; ?>" class="user-avatar" style="width: 32px; height: 32px;">
@@ -185,7 +185,7 @@ $posts = $pdo->query($posts_query)->fetchAll(PDO::FETCH_ASSOC);
         <div class="modal-content">
             <span class="close-modal" onclick="closeModal('profileModal')">&times;</span>
             <h2>Editar Perfil</h2>
-            <form action="home.php" method="POST">
+            <form action="feed.php" method="POST">
                 <input type="hidden" name="update_profile" value="1">
                 <div class="form-group">
                     <label>Nombre Completo</label>
@@ -205,7 +205,7 @@ $posts = $pdo->query($posts_query)->fetchAll(PDO::FETCH_ASSOC);
         <div class="modal-content">
             <span class="close-modal" onclick="closeModal('postModal')">&times;</span>
             <h2>Crear Publicación</h2>
-            <form action="home.php" method="POST">
+            <form action="feed.php" method="POST">
                 <input type="hidden" name="new_post" value="1">
                 <div class="form-group">
                     <textarea name="descripcion" rows="4" placeholder="¿Qué estás pensando?" style="resize: none;"></textarea>

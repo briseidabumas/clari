@@ -47,7 +47,17 @@
             </form>
         </div>
     </div>
+
     <script src="script.js"></script>
+    <script>
+        // Verificar si ya hay sesión activa
+        fetch('api.php')
+            .then(response => {
+                if (response.ok) {
+                    window.location.href = 'reds.html';
+                }
+            });
+    </script>
 </body>
 
 </html>
