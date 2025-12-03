@@ -1,2 +1,53 @@
-<h1> holi renecito </1>
-    <h1>hola rene</h1>
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bienvenido a RedSocial</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="container">
+        <div class="form-container" id="login-form">
+            <form action="login.php" method="POST">
+                <h2>Iniciar Sesión</h2>
+                <div class="input-group">
+                    <input type="email" name="email" required placeholder=" ">
+                    <label>Correo Electrónico</label>
+                </div>
+                <div class="input-group">
+                    <input type="password" name="password" required placeholder=" ">
+                    <label>Contraseña</label>
+                </div>
+                <button type="submit" class="btn">Entrar</button>
+                <p class="toggle-text">¿No tienes cuenta? <a href="#" id="show-register">Regístrate aquí</a></p>
+            </form>
+        </div>
+
+        <div class="form-container hidden" id="register-form">
+            <form action="register.php" method="POST">
+                <h2>Crear Cuenta</h2>
+                <div class="input-group">
+                    <input type="text" name="nombre" required placeholder=" ">
+                    <label>Nombre Completo</label>
+                </div>
+                <div class="input-group">
+                    <input type="email" name="email" required placeholder=" ">
+                    <label>Correo Electrónico</label>
+                </div>
+                <div class="input-group">
+                    <input type="password" name="password" required placeholder=" ">
+                    <label>Contraseña</label>
+                </div>
+                <button type="submit" class="btn">Registrarse</button>
+                <p class="toggle-text">¿Ya tienes cuenta? <a href="#" id="show-login">Inicia Sesión</a></p>
+            </form>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+
+</html>
